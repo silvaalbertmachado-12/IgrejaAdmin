@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IGREJA MAÍRA - Gestão Completa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #eef2f0; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 20px 25px; }
+        h1 { font-size: 1.9rem; background: linear-gradient(135deg, #2b5e3b, #1e3a2f); -webkit-background-clip: text; background-clip: text; color: transparent; display: flex; gap: 12px; align-items: center; }
+        .subtitulo { color: #5a6e5a; border-left: 4px solid #3e8e41; padding-left: 15px; margin: 8px 0 25px 0; font-weight: 500; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 25px; border-bottom: 2px solid #ddd; }
+        .tab-btn { background: #e9ecef; border: none; padding: 10px 24px; border-radius: 30px 30px 0 0; font-weight: bold; cursor: pointer; }
+        .tab-btn.active { background: #2b5e3b; color: white; }
+        .tab-content { display: none; animation: fade 0.2s; }
+        .tab-content.active { display: block; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .card { background: #fff; border-radius: 24px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .card h3 { margin-bottom: 16px; color: #1f3b2c; border-left: 5px solid #3e8e41; padding-left: 12px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; margin-bottom: 15px; }
+        input, select, button { padding: 10px 14px; border-radius: 40px; border: 1px solid #ccc; font-size: 0.9rem; }
+        button { background: #2b5e3b; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background: #1e462c; }
+        .btn-warning { background: #d97706; }
+        .btn-secondary { background: #4b5563; }
+        table { width: 100%; border-collapse: collapse; overflow-x: auto; display: block; }
+        th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #ecfdf3; }
+        .badge { padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: bold; }
+        .dizimo { background: #bbf7d0; color: #166534; }
+        .oferta { background: #fef9c3; color: #854d0e; }
+        .despesa { background: #ffe4e2; color: #9b2c2c; }
+        .thumbnail-img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; cursor: pointer; }
+        .acoes i { margin: 0 4px; cursor: pointer; font-size: 1.1rem; }
+        .fa-edit { color: #2b5e3b; }
+        .fa-trash-alt { color: #b91c1c; }
+        .totals { display: flex; flex-wrap: wrap; gap: 15px; background: #f1f5f9; padding: 15px; border-radius: 28px; margin-top: 15px; }
+        .total-card { background: white; padding: 8px 20px; border-radius: 40px; min-width: 120px; text-align: center; }
+        .total-card span { font-size: 1.6rem; font-weight: bold; color: #1e3a2f; display: block; }
+        .flex-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+        @media (max-width: 700px) { .container { padding: 12px; } th,td { font-size: 0.8rem; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1><i class="fas fa-church"></i> IGREJA MAÍRA</h1>
+    <div class="subtitulo">Controle de Dízimos, Ofertas, Despesas | Cadastro de Membros | Relatórios com Imagens</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="financeiro"><i class="fas fa-coins"></i> Financeiro</button>
+        <button class="tab-btn" data-tab="membros"><i class="fas fa-users"></i> Membros</button>
+    </div>
+
+    <!-- ABA FINANCEIRO -->
+    <div id="financeiro" class="tab-content active">
+        <div class="card">
+            <h3><i class="fas fa-plus-circle"></i> Novo Lançamento</h3>
+            <div class="form-grid">
+                <input type="date" id="dataLanc" required>
+                <select id="tipoLanc">
+                    <option value="dizimo">Dízimo</option>
+                    <option value="oferta">Oferta</option>
+                    <option value="despesa">Despesa</option>
+                </select>
+                <input type="number" id="valorLanc" placeholder="Valor (R$)" step="0.01" required>
+                <input type="text" id="descLanc" placeholder="Descrição">
+                <div><input type="file" id="imgLanc" accept="image/*"> <small>foto/comprovante</small></div>
+            </div>
+            <div class="flex-btns">
+                <button id="btnSalvarLanc"><i class="fas fa-save"></i> Salvar</button>
+                <button id="btnCancelarEdit" class="btn-secondary" style="display:none;">Cancelar Edição</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Período e Totais</h3>
+            <div class="form-grid">
+                <input type="date" id="inicioFiltro">
+                <input type="date" id="fimFiltro">
+                <button id="btnAtualizarTotais"><i class="fas fa-calculator"></i> Atualizar Parcial</button>
+                <input type="month" id="mesFechar">
+                <button id="btnFecharMes" class="btn-warning"><i class="fas fa-lock"></i> Fechar Mês</button>
+            </div>
+            <div class="totals">
+                <div class="total-card">💰 Dízimos <span id="totalDiz">0.00</span></div>
+                <div class="total-card">🙏 Ofertas <span id="totalOfe">0.00</span></div>
+                <div class="total-card">📉 Despesas <span id="totalDesp">0.00</span></div>
+                <div class="total-card">⚖️ Saldo <span id="totalSaldo">0.00</span></div>
+            </div>
+            <div class="flex-btns">
+                <button id="btnRelatorioFin"><i class="fas fa-file-pdf"></i> Relatório Financeiro (PDF via impressão)</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Lançamentos</h3>
+            <div style="overflow-x:auto;">
+                <table id="tabelaFinancas">
+                    <thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Descrição</th><th>Comprovante</th><th>Ações</th></tr></thead>
+                    <tbody id="listaFinancas"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA MEMBROS -->
+    <div id="membros" class="tab-content">
+        <div class="card">
+            <h3>Cadastrar Membro</h3>
+            <div class="form-grid">
+                <input type="text" id="nomeMembro" placeholder="Nome *">
+                <input type="text" id="endMembro" placeholder="Endereço">
+                <input type="tel" id="telMembro" placeholder="Telefone">
+                <input type="date" id="dataMembro" placeholder="Membro desde">
+                <input type="number" id="valorDizimoMembro" placeholder="Valor dízimo (R$)" step="0.01">
+                <input type="date" id="dataEntregaDizimoMembro" placeholder="Data entrega dízimo">
+            </div>
+            <div class="flex-btns">
+                <button id="btnSalvarMembro"><i class="fas fa-save"></i> Salvar</button>
+                <button id="btnCancelarEditMembro" class="btn-secondary" style="display:none;">Cancelar</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Lista de Membros</h3>
+            <div class="flex-btns" style="justify-content: flex-end;">
+                <button id="btnRelatorioMembros"><i class="fas fa-file-pdf"></i> Relatório Membros (PDF)</button>
+            </div>
+            <div style="overflow-x:auto; margin-top:15px;">
+                <table id="tabelaMembros">
+                    <thead><tr><th>Nome</th><th>Endereço</th><th>Telefone</th><th>Membro desde</th><th>Valor Dízimo</th><th>Data Entrega</th><th>Ações</th></tr></thead>
+                    <tbody id="listaMembros"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===================== DADOS GLOBAIS =====================
+    let financas = [];
+    let membros = [];
+    let mesesFechados = [];
+    let editandoLancId = null;
+    let editandoMembroId = null;
+
+    // Carregar dados do localStorage
+    function carregarTudo() {
+        try {
+            const f = localStorage.getItem("igrejaMaira_financas");
+            if (f) financas = JSON.parse(f);
+            const m = localStorage.getItem("igrejaMaira_membros");
+            if (m) membros = JSON.parse(m);
+            const mf = localStorage.getItem("igrejaMaira_mesesFechados");
+            if (mf) mesesFechados = JSON.parse(mf);
+        } catch(e) { console.error(e); }
+        if (!Array.isArray(financas)) financas = [];
+        if (!Array.isArray(membros)) membros = [];
+        if (!Array.isArray(mesesFechados)) mesesFechados = [];
+    }
+    function salvarFinancas() { localStorage.setItem("igrejaMaira_financas", JSON.stringify(financas)); }
+    function salvarMembros() { localStorage.setItem("igrejaMaira_membros", JSON.stringify(membros)); }
+    function salvarMeses() { localStorage.setItem("igrejaMaira_mesesFechados", JSON.stringify(mesesFechados)); }
+
+    function mesFechado(data) {
+        if (!data) return false;
+        return mesesFechados.includes(data.substring(0,7));
+    }
+
+    // Renderiza tabela financeira
+    function renderFinancas() {
+        const tbody = document.getElementById("listaFinancas");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        financas.slice().sort((a,b)=>new Date(b.data)-new Date(a.data)).forEach(l => {
+            const tr = tbody.insertRow();
+            tr.insertCell(0).innerText = l.data;
+            let tipoText = l.tipo === 'dizimo' ? 'Dízimo' : (l.tipo === 'oferta' ? 'Oferta' : 'Despesa');
+            tr.insertCell(1).innerHTML = `<span class="badge ${l.tipo}">${tipoText}</span>`;
+            tr.insertCell(2).innerText = `R$ ${parseFloat(l.valor).toFixed(2)}`;
+            tr.insertCell(3).innerText = l.descricao || "---";
+            const celImg = tr.insertCell(4);
+            if (l.imagemBase64 && l.imagemBase64.startsWith('data:image')) {
+                const img = document.createElement('img');
+                img.src = l.imagemBase64;
+                img.className = "thumbnail-img";
+                img.onclick = () => window.open(l.imagemBase64, '_blank');
+                celImg.appendChild(img);
+            } else {
+                celImg.innerText = "Sem imagem";
+            }
+            const acoes = tr.insertCell(5);
+            acoes.className = "acoes";
+            acoes.innerHTML = `<i class="fas fa-edit" data-id="${l.id}"></i> <i class="fas fa-trash-alt" data-id="${l.id}"></i>`;
+            acoes.querySelector('.fa-edit').addEventListener('click', () => editarLancamento(l.id));
+            acoes.querySelector('.fa-trash-alt').addEventListener('click', () => excluirLancamento(l.id));
+        });
+    }
+
+    function renderMembros() {
+        const tbody = document.getElementById("listaMembros");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        membros.forEach(m => {
+            const tr = tbody.insertRow();
+            tr.insertCell(0).innerText = m.nome;
+            tr.insertCell(1).innerText = m.endereco || "-";
+            tr.insertCell(2).innerText = m.telefone || "-";
+            tr.insertCell(3).innerText = m.dataMembro || "-";
+            tr.insertCell(4).innerText = m.valorDizimo ? `R$ ${parseFloat(m.valorDizimo).toFixed(2)}` : "-";
+            tr.insertCell(5).innerText = m.dataEntregaDizimo || "-";
+            const acoes = tr.insertCell(6);
+            acoes.className = "acoes";
+            acoes.innerHTML = `<i class="fas fa-edit" data-id="${m.id}"></i> <i class="fas fa-trash-alt" data-id="${m.id}"></i>`;
+            acoes.querySelector('.fa-edit').addEventListener('click', () => editarMembro(m.id));
+            acoes.querySelector('.fa-trash-alt').addEventListener('click', () => excluirMembro(m.id));
+        });
+    }
+
+    // Atualizar totais no período dos filtros
+    function atualizarTotaisPeriodo() {
+        const inicio = document.getElementById("inicioFiltro").value;
+        const fim = document.getElementById("fimFiltro").value;
+        if (!inicio || !fim) return;
+        let d=0, o=0, desp=0;
+        financas.forEach(l => {
+            if (l.data >= inicio && l.data <= fim) {
+                const v = parseFloat(l.valor);
+                if (l.tipo === 'dizimo') d += v;
+                else if (l.tipo === 'oferta') o += v;
+                else if (l.tipo === 'despesa') desp += v;
+            }
+        });
+        document.getElementById("totalDiz").innerText = d.toFixed(2);
+        document.getElementById("totalOfe").innerText = o.toFixed(2);
+        document.getElementById("totalDesp").innerText = desp.toFixed(2);
+        document.getElementById("totalSaldo").innerText = (d+o-desp).toFixed(2);
+    }
+
+    // ===================== LANÇAMENTOS =====================
+    function salvarLancamentoHandler() {
+        const data = document.getElementById("dataLanc").value;
+        const tipo = document.getElementById("tipoLanc").value;
+        const valor = parseFloat(document.getElementById("valorLanc").value);
+        const descricao = document.getElementById("descLanc").value;
+        const fileInput = document.getElementById("imgLanc");
+
+        if (!data || isNaN(valor) || valor <= 0) {
+            alert("Preencha data e valor positivo.");
+            return;
+        }
+        if (mesFechado(data)) {
+            alert(`Mês ${data.substring(0,7)} está fechado. Não pode lançar.`);
+            return;
+        }
+
+        const finalizar = (base64) => {
+            if (editandoLancId !== null) {
+                const idx = financas.findIndex(f => f.id === editandoLancId);
+                if (idx !== -1) {
+                    financas[idx] = { ...financas[idx], data, tipo, valor, descricao, imagemBase64: base64 || null };
+                }
+                editandoLancId = null;
+                document.getElementById("btnSalvarLanc").style.display = "inline-flex";
+                document.getElementById("btnCancelarEdit").style.display = "none";
+            } else {
+                financas.push({ id: Date.now(), data, tipo, valor, descricao, imagemBase64: base64 || null });
+            }
+            salvarFinancas();
+            renderFinancas();
+            limparFormLancamento();
+            atualizarTotaisPeriodo();
+            alert("Lançamento salvo com sucesso!");
+        };
+
+        if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => finalizar(e.target.result);
+            reader.onerror = () => { alert("Erro ao ler imagem. Lançamento salvo sem imagem."); finalizar(null); };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            finalizar(null);
+        }
+    }
+
+    function editarLancamento(id) {
+        const lanc = financas.find(f => f.id === id);
+        if (!lanc) return;
+        if (mesFechado(lanc.data)) { alert(`Mês ${lanc.data.substring(0,7)} fechado. Edição bloqueada.`); return; }
+        document.getElementById("dataLanc").value = lanc.data;
+        document.getElementById("tipoLanc").value = lanc.tipo;
+        document.getElementById("valorLanc").value = lanc.valor;
+        document.getElementById("descLanc").value = lanc.descricao || "";
+        document.getElementById("imgLanc").value = "";
+        editandoLancId = id;
+        document.getElementById("btnSalvarLanc").style.display = "none";
+        document.getElementById("btnCancelarEdit").style.display = "inline-flex";
+    }
+
+    function excluirLancamento(id) {
+        const lanc = financas.find(f => f.id === id);
+        if (lanc && mesFechado(lanc.data)) { alert("Mês fechado, exclusão bloqueada."); return; }
+        if (confirm("Excluir este lançamento?")) {
+            financas = financas.filter(f => f.id !== id);
+            salvarFinancas();
+            renderFinancas();
+            atualizarTotaisPeriodo();
+        }
+    }
+
+    function limparFormLancamento() {
+        document.getElementById("dataLanc").value = "";
+        document.getElementById("tipoLanc").value = "dizimo";
+        document.getElementById("valorLanc").value = "";
+        document.getElementById("descLanc").value = "";
+        document.getElementById("imgLanc").value = "";
+        editandoLancId = null;
+        document.getElementById("btnSalvarLanc").style.display = "inline-flex";
+        document.getElementById("btnCancelarEdit").style.display = "none";
+    }
+
+    // Fechar mês
+    function fecharMes() {
+        const mes = document.getElementById("mesFechar").value;
+        if (!mes) { alert("Selecione um mês (AAAA-MM)"); return; }
+        if (mesesFechados.includes(mes)) { alert("Mês já fechado."); return; }
+        const lancamentosMes = financas.filter(l => l.data.startsWith(mes));
+        let d=0, o=0, desp=0;
+        lancamentosMes.forEach(l => {
+            const v = parseFloat(l.valor);
+            if (l.tipo === 'dizimo') d+=v;
+            else if (l.tipo === 'oferta') o+=v;
+            else desp+=v;
+        });
+        const msg = `Mês ${mes}\nDízimos: R$ ${d.toFixed(2)}\nOfertas: R$ ${o.toFixed(2)}\nDespesas: R$ ${desp.toFixed(2)}\nSaldo: R$ ${(d+o-desp).toFixed(2)}\n\nFechar?`;
+        if (confirm(msg)) {
+            mesesFechados.push(mes);
+            salvarMeses();
+            alert("Mês fechado!");
+        }
+    }
+
+    // ===================== MEMBROS =====================
+    function salvarMembroHandler() {
+        const nome = document.getElementById("nomeMembro").value.trim();
+        if (!nome) { alert("Nome obrigatório"); return; }
+        const end = document.getElementById("endMembro").value;
+        const tel = document.getElementById("telMembro").value;
+        const dataMembro = document.getElementById("dataMembro").value;
+        const valorDiz = parseFloat(document.getElementById("valorDizimoMembro").value) || 0;
+        const dataEntrega = document.getElementById("dataEntregaDizimoMembro").value;
+        if (editandoMembroId !== null) {
+            const idx = membros.findIndex(m => m.id === editandoMembroId);
+            if (idx !== -1) membros[idx] = { ...membros[idx], nome, endereco: end, telefone: tel, dataMembro, valorDizimo: valorDiz, dataEntregaDizimo: dataEntrega };
+            editandoMembroId = null;
+            document.getElementById("btnSalvarMembro").style.display = "inline-flex";
+            document.getElementById("btnCancelarEditMembro").style.display = "none";
+        } else {
+            membros.push({ id: Date.now(), nome, endereco: end, telefone: tel, dataMembro, valorDizimo: valorDiz, dataEntregaDizimo: dataEntrega });
+        }
+        salvarMembros();
+        renderMembros();
+        limparFormMembro();
+        alert("Membro salvo!");
+    }
+
+    function editarMembro(id) {
+        const m = membros.find(m => m.id === id);
+        if (m) {
+            document.getElementById("nomeMembro").value = m.nome;
+            document.getElementById("endMembro").value = m.endereco || "";
+            document.getElementById("telMembro").value = m.telefone || "";
+            document.getElementById("dataMembro").value = m.dataMembro || "";
+            document.getElementById("valorDizimoMembro").value = m.valorDizimo || "";
+            document.getElementById("dataEntregaDizimoMembro").value = m.dataEntregaDizimo || "";
+            editandoMembroId = id;
+            document.getElementById("btnSalvarMembro").style.display = "none";
+            document.getElementById("btnCancelarEditMembro").style.display = "inline-flex";
+        }
+    }
+
+    function excluirMembro(id) {
+        if (confirm("Remover membro?")) {
+            membros = membros.filter(m => m.id !== id);
+            salvarMembros();
+            renderMembros();
+        }
+    }
+
+    function limparFormMembro() {
+        document.getElementById("nomeMembro").value = "";
+        document.getElementById("endMembro").value = "";
+        document.getElementById("telMembro").value = "";
+        document.getElementById("dataMembro").value = "";
+        document.getElementById("valorDizimoMembro").value = "";
+        document.getElementById("dataEntregaDizimoMembro").value = "";
+        editandoMembroId = null;
+        document.getElementById("btnSalvarMembro").style.display = "inline-flex";
+        document.getElementById("btnCancelarEditMembro").style.display = "none";
+    }
+
+    // ===================== RELATÓRIOS =====================
+    function gerarRelatorioFinanceiro() {
+        let inicio = document.getElementById("inicioFiltro").value;
+        let fim = document.getElementById("fimFiltro").value;
+        if (!inicio || !fim) {
+            inicio = prompt("Data INÍCIO (AAAA-MM-DD):", "2025-01-01");
+            if (!inicio) return;
+            fim = prompt("Data FIM (AAAA-MM-DD):", "2025-12-31");
+            if (!fim) return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio) || !/^\d{4}-\d{2}-\d{2}$/.test(fim)) {
+                alert("Formato inválido.");
+                return;
+            }
+        }
+        const lancamentos = financas.filter(l => l.data >= inicio && l.data <= fim);
+        if (lancamentos.length === 0) { alert("Nenhum lançamento no período."); return; }
+        const totalDiz = lancamentos.filter(l=>l.tipo==='dizimo').reduce((a,b)=>a+parseFloat(b.valor),0);
+        const totalOfe = lancamentos.filter(l=>l.tipo==='oferta').reduce((a,b)=>a+parseFloat(b.valor),0);
+        const totalDesp = lancamentos.filter(l=>l.tipo==='despesa').reduce((a,b)=>a+parseFloat(b.valor),0);
+        const saldo = totalDiz + totalOfe - totalDesp;
+
+        let html = `<!DOCTYPE html>
+        <html><head><meta charset="UTF-8"><title>Relatório Financeiro</title>
+        <style>body{font-family:Segoe UI;padding:20px;} h2{color:#2b5e3b;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #aaa;padding:8px;text-align:left;} img{max-width:100px;max-height:80px;}</style>
+        </head><body>
+        <h2>IGREJA MAÍRA - Relatório Financeiro</h2>
+        <p>Período: ${inicio} a ${fim}</p>
+        <p>Emissão: ${new Date().toLocaleString()}</p>
+        <table><thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Descrição</th><th>Comprovante</th></tr></thead><tbody>`;
+        for (const l of lancamentos) {
+            let tipoNome = l.tipo==='dizimo'?'Dízimo':(l.tipo==='oferta'?'Oferta':'Despesa');
+            let imgHtml = l.imagemBase64 && l.imagemBase64.startsWith('data:image') ? `<img src="${l.imagemBase64}">` : "Sem imagem";
+            html += `<tr><td>${l.data}</td><td>${tipoNome}</td><td>R$ ${parseFloat(l.valor).toFixed(2)}</td><td>${l.descricao || '-'}</td><td>${imgHtml}</td></tr>`;
+        }
+        html += `</tbody></table>
+        <p><strong>Resumo:</strong> Dízimos R$ ${totalDiz.toFixed(2)} | Ofertas R$ ${totalOfe.toFixed(2)} | Despesas R$ ${totalDesp.toFixed(2)}</p>
+        <p><strong>Saldo: R$ ${saldo.toFixed(2)}</strong></p>
+        <div style="margin-top:30px;text-align:center;"><button onclick="window.print();">🖨️ Imprimir / Salvar como PDF</button> <button onclick="window.close();">Fechar</button></div>
+        </body></html>`;
+        const win = window.open();
+        win.document.write(html);
+        win.document.close();
+        alert("Relatório aberto. Clique em 'Imprimir' e escolha 'Salvar como PDF'.");
+    }
+
+    function gerarRelatorioMembros() {
+        if (membros.length === 0) { alert("Nenhum membro cadastrado."); return; }
+        let html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Relatório de Membros</title>
+        <style>body{font-family:Segoe UI;padding:20px;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #aaa;padding:8px;}</style>
+        </head><body><h2>IGREJA MAÍRA - Relatório de Membros</h2>
+        <p>Emissão: ${new Date().toLocaleString()}</p>
+        <table><thead><tr><th>Nome</th><th>Endereço</th><th>Telefone</th><th>Membro desde</th><th>Valor Dízimo</th><th>Data Entrega</th></tr></thead><tbody>`;
+        membros.forEach(m => {
+            html += `<tr><td>${m.nome}</td><td>${m.endereco || '-'}</td><td>${m.telefone || '-'}</td><td>${m.dataMembro || '-'}</td><td>${m.valorDizimo ? `R$ ${parseFloat(m.valorDizimo).toFixed(2)}` : '-'}</td><td>${m.dataEntregaDizimo || '-'}</td></tr>`;
+        });
+        html += `</tbody></table><div style="margin-top:30px;text-align:center;"><button onclick="window.print();">🖨️ Imprimir / Salvar PDF</button> <button onclick="window.close();">Fechar</button></div></body></html>`;
+        const win = window.open();
+        win.document.write(html);
+        win.document.close();
+        alert("Relatório de membros aberto.");
+    }
+
+    // ===================== EVENTOS E INICIALIZAÇÃO =====================
+    document.getElementById("btnSalvarLanc").addEventListener("click", salvarLancamentoHandler);
+    document.getElementById("btnCancelarEdit").addEventListener("click", limparFormLancamento);
+    document.getElementById("btnAtualizarTotais").addEventListener("click", atualizarTotaisPeriodo);
+    document.getElementById("btnFecharMes").addEventListener("click", fecharMes);
+    document.getElementById("btnRelatorioFin").addEventListener("click", gerarRelatorioFinanceiro);
+    document.getElementById("btnSalvarMembro").addEventListener("click", salvarMembroHandler);
+    document.getElementById("btnCancelarEditMembro").addEventListener("click", limparFormMembro);
+    document.getElementById("btnRelatorioMembros").addEventListener("click", gerarRelatorioMembros);
+
+    // Abas
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tab = btn.getAttribute("data-tab");
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+            document.getElementById(tab).classList.add("active");
+            if (tab === "membros") renderMembros();
+            else renderFinancas();
+        });
+    });
+
+    // Inicialização
+    carregarTudo();
+    renderFinancas();
+    renderMembros();
+    const hoje = new Date();
+    const inicio30 = new Date(); inicio30.setDate(hoje.getDate()-30);
+    document.getElementById("inicioFiltro").value = inicio30.toISOString().slice(0,10);
+    document.getElementById("fimFiltro").value = hoje.toISOString().slice(0,10);
+    document.getElementById("mesFechar").value = hoje.toISOString().slice(0,7);
+    atualizarTotaisPeriodo();
+</script>
+</body>
+</html>
